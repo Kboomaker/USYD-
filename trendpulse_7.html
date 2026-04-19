@@ -1,0 +1,1634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TrendPulse — YouTube Trending Intelligence 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root {
+  --red: #FF3B3B;
+  --red-dim: rgba(255,59,59,0.12);
+  --red-glow: rgba(255,59,59,0.25);
+  --bg: #0A0A0A;
+  --bg2: #111111;
+  --bg3: #181818;
+  --bg4: #202020;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --text: #F2F2F0;
+  --muted: rgba(242,242,240,0.45);
+  --muted2: rgba(242,242,240,0.22);
+  --accent-blue: #4A9EFF;
+  --accent-green: #2ECC8A;
+  --accent-amber: #F5A623;
+  --accent-purple: #9B7FFF;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* NOISE TEXTURE OVERLAY */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 999;
+  opacity: 0.35;
+}
+
+/* ---- NAV ---- */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2.5rem;
+  height: 60px;
+  background: rgba(10,10,10,0.85);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+}
+.nav-logo {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 1.1rem;
+  letter-spacing: -0.02em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.logo-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--red);
+  box-shadow: 0 0 8px var(--red);
+  animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.4;} }
+
+.nav-links {
+  display: flex;
+  gap: 2rem;
+  list-style: none;
+}
+.nav-links a {
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: var(--muted);
+  text-decoration: none;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--text); }
+
+.nav-tag {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--red);
+  border: 1px solid var(--red-glow);
+  padding: 4px 10px;
+  border-radius: 20px;
+  background: var(--red-dim);
+}
+
+/* ---- HERO ---- */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 80px 2.5rem 4rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-glow {
+  position: absolute;
+  top: 20%; left: 50%;
+  transform: translateX(-50%);
+  width: 600px; height: 400px;
+  background: radial-gradient(ellipse, rgba(255,59,59,0.08) 0%, transparent 70%);
+  pointer-events: none;
+}
+.hero-inner { position: relative; max-width: 900px; }
+.hero-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--red);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  opacity: 0;
+  animation: fadeUp 0.6s ease forwards 0.1s;
+}
+.hero-label::before {
+  content: '';
+  display: block;
+  width: 24px; height: 1px;
+  background: var(--red);
+}
+h1 {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(3rem, 8vw, 6.5rem);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  margin-bottom: 1.5rem;
+  opacity: 0;
+  animation: fadeUp 0.7s ease forwards 0.2s;
+}
+h1 span { color: var(--red); }
+.hero-sub {
+  font-size: 1.05rem;
+  color: var(--muted);
+  max-width: 520px;
+  line-height: 1.7;
+  font-weight: 300;
+  opacity: 0;
+  animation: fadeUp 0.7s ease forwards 0.35s;
+}
+.hero-stats {
+  display: flex;
+  gap: 3rem;
+  margin-top: 3.5rem;
+  opacity: 0;
+  animation: fadeUp 0.7s ease forwards 0.5s;
+}
+.hero-stat-val {
+  font-family: 'Syne', sans-serif;
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--text);
+}
+.hero-stat-label {
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin-top: 2px;
+  letter-spacing: 0.04em;
+}
+.hero-cta {
+  margin-top: 3rem;
+  display: flex;
+  gap: 1rem;
+  opacity: 0;
+  animation: fadeUp 0.7s ease forwards 0.65s;
+}
+.btn-primary {
+  background: var(--red);
+  color: #fff;
+  border: none;
+  padding: 12px 28px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 500;
+  border-radius: 6px;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+  transition: all 0.2s;
+  letter-spacing: 0.02em;
+}
+.btn-primary:hover { background: #e03030; transform: translateY(-1px); }
+.btn-ghost {
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--border2);
+  padding: 12px 28px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 400;
+  border-radius: 6px;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+  transition: all 0.2s;
+}
+.btn-ghost:hover { color: var(--text); border-color: rgba(255,255,255,0.25); }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ---- SECTION BASE ---- */
+section { padding: 5rem 2.5rem; }
+.section-header {
+  margin-bottom: 2.5rem;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.section-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.65rem;
+  color: var(--red);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 0.5rem;
+}
+h2 {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(1.8rem, 4vw, 2.8rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.section-desc {
+  font-size: 0.9rem;
+  color: var(--muted);
+  max-width: 380px;
+  line-height: 1.6;
+  font-weight: 300;
+}
+hr.section-rule {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 0 2.5rem;
+}
+
+/* ---- METRICS ROW ---- */
+.metrics-row {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 3rem;
+}
+.metric-cell {
+  background: var(--bg2);
+  padding: 1.75rem 1.5rem;
+  transition: background 0.2s;
+}
+.metric-cell:hover { background: var(--bg3); }
+.metric-cell-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.62rem;
+  color: var(--muted2);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 0.5rem;
+}
+.metric-cell-val {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.9rem;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1;
+}
+.metric-cell-sub {
+  font-size: 0.72rem;
+  color: var(--muted);
+  margin-top: 0.35rem;
+  font-weight: 300;
+}
+.metric-cell.red .metric-cell-val { color: var(--red); }
+.metric-cell.blue .metric-cell-val { color: var(--accent-blue); }
+.metric-cell.green .metric-cell-val { color: var(--accent-green); }
+.metric-cell.amber .metric-cell-val { color: var(--accent-amber); }
+.metric-cell.purple .metric-cell-val { color: var(--accent-purple); }
+
+/* ---- CHART CARDS ---- */
+.chart-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+.chart-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.5rem;
+}
+.chart-card-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.65rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 1.25rem;
+}
+.chart-wrap { position: relative; width: 100%; }
+
+/* ---- TABLE ---- */
+.table-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 1.5rem;
+}
+.table-card-header {
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--border);
+  font-family: 'DM Mono', monospace;
+  font-size: 0.65rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.tbl { width: 100%; border-collapse: collapse; }
+.tbl th {
+  text-align: left;
+  font-family: 'DM Mono', monospace;
+  font-size: 0.6rem;
+  color: var(--muted2);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 0.75rem 1.5rem;
+  border-bottom: 1px solid var(--border);
+  font-weight: 400;
+}
+.tbl td {
+  padding: 0.85rem 1.5rem;
+  font-size: 0.82rem;
+  color: var(--text);
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+.tbl tr:last-child td { border-bottom: none; }
+.tbl tbody tr { transition: background 0.15s; }
+.tbl tbody tr:hover { background: var(--bg3); }
+.tbl .num { font-family: 'DM Mono', monospace; font-size: 0.78rem; }
+.tbl .rank { color: var(--muted2); font-family: 'DM Mono', monospace; font-size: 0.72rem; }
+
+.badge {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 20px;
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+}
+.b-music { background: rgba(74,158,255,0.15); color: #4A9EFF; }
+.b-gaming { background: rgba(46,204,138,0.15); color: #2ECC8A; }
+.b-ent { background: rgba(245,166,35,0.15); color: #F5A623; }
+.b-people { background: rgba(155,127,255,0.15); color: #9B7FFF; }
+.b-other { background: rgba(242,242,240,0.08); color: var(--muted); }
+
+/* ---- COUNTRIES ---- */
+.country-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 1.5rem;
+}
+.country-cell {
+  background: var(--bg2);
+  padding: 1.25rem 1.5rem;
+  transition: background 0.2s;
+}
+.country-cell:hover { background: var(--bg3); }
+.country-name {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+}
+.country-cat {
+  font-size: 0.75rem;
+  color: var(--accent-amber);
+  margin-bottom: 0.75rem;
+}
+.country-bar-wrap { display: flex; flex-direction: column; gap: 6px; }
+.country-bar-row { display: flex; align-items: center; gap: 8px; }
+.country-bar-lbl { font-size: 0.65rem; color: var(--muted2); font-family: 'DM Mono', monospace; min-width: 28px; }
+.country-bar-bg { flex: 1; height: 4px; background: var(--bg4); border-radius: 2px; overflow: hidden; }
+.country-bar-fill { height: 100%; border-radius: 2px; }
+.country-bar-val { font-size: 0.65rem; color: var(--muted); font-family: 'DM Mono', monospace; min-width: 40px; text-align: right; }
+
+/* ---- VIRAL ---- */
+.viral-hero-card {
+  background: linear-gradient(135deg, rgba(255,59,59,0.08) 0%, var(--bg2) 60%);
+  border: 1px solid rgba(255,59,59,0.2);
+  border-radius: 12px;
+  padding: 2rem;
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 2rem;
+  flex-wrap: wrap;
+}
+.viral-formula {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.85rem;
+  color: var(--muted);
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+  flex-shrink: 0;
+}
+.viral-formula span { color: var(--red); }
+
+/* ---- TOP CHANNELS BARS ---- */
+.channel-bar-list { display: flex; flex-direction: column; gap: 10px; }
+.ch-bar-row { display: flex; align-items: center; gap: 12px; }
+.ch-bar-name { font-size: 0.78rem; color: var(--text); min-width: 140px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ch-bar-bg { flex: 1; height: 22px; background: var(--bg3); border-radius: 4px; overflow: hidden; position: relative; }
+.ch-bar-fill { height: 100%; border-radius: 4px; display: flex; align-items: center; padding: 0 8px; transition: width 1s cubic-bezier(0.4,0,0.2,1); }
+.ch-bar-val { font-family: 'DM Mono', monospace; font-size: 0.65rem; color: rgba(255,255,255,0.7); }
+
+/* ---- FOOTER ---- */
+footer {
+  border-top: 1px solid var(--border);
+  padding: 2.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: gap;
+}
+.footer-logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 0.95rem; }
+.footer-note { font-family: 'DM Mono', monospace; font-size: 0.65rem; color: var(--muted2); }
+
+/* ---- TAB NAV ---- */
+.tab-nav {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 2rem;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0;
+}
+.tab-btn {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.82rem;
+  font-weight: 400;
+  color: var(--muted);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 10px 18px;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  transition: all 0.15s;
+  letter-spacing: 0.02em;
+}
+.tab-btn.active { color: var(--text); border-bottom-color: var(--red); }
+.tab-btn:hover:not(.active) { color: var(--text); }
+.tab-pane { display: none; }
+.tab-pane.active { display: block; }
+
+/* ---- CHAT ---- */
+.sugg-btn {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 20px;
+  color: rgba(242,242,240,0.6);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.72rem;
+  padding: 5px 11px;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+.sugg-btn:hover { background: rgba(255,59,59,0.12); border-color: rgba(255,59,59,0.3); color: #F2F2F0; }
+.chat-msg { display: flex; flex-direction: column; gap: 3px; animation: fadeUp 0.25s ease; }
+.chat-msg-user { align-items: flex-end; }
+.chat-msg-ai { align-items: flex-start; }
+.chat-bubble {
+  max-width: 88%;
+  padding: 9px 13px;
+  border-radius: 12px;
+  font-size: 0.82rem;
+  line-height: 1.6;
+}
+.chat-bubble-user { background: var(--red); color: #fff; border-radius: 12px 12px 3px 12px; }
+.chat-bubble-ai { background: #1e1e1e; color: #F2F2F0; border-radius: 12px 12px 12px 3px; border: 1px solid rgba(255,255,255,0.08); }
+.chat-bubble-ai strong { color: var(--accent-amber); font-weight: 500; }
+.typing-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: rgba(242,242,240,0.4); margin: 0 2px; animation: typingBounce 1.2s ease-in-out infinite; }
+.typing-dot:nth-child(2) { animation-delay: 0.2s; }
+.typing-dot:nth-child(3) { animation-delay: 0.4s; }
+@keyframes typingBounce { 0%,60%,100%{transform:translateY(0);} 30%{transform:translateY(-5px);} }
+#chatMessages::-webkit-scrollbar { width: 4px; }
+#chatMessages::-webkit-scrollbar-track { background: transparent; }
+#chatMessages::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+
+/* ---- RESPONSIVE ---- */
+@media (max-width: 768px) {
+  .metrics-row { grid-template-columns: 1fr 1fr; }
+  .chart-grid-2 { grid-template-columns: 1fr; }
+  nav { padding: 0 1.25rem; }
+  .nav-links { display: none; }
+  section { padding: 3.5rem 1.25rem; }
+  .hero { padding: 80px 1.25rem 3rem; }
+  .hero-stats { gap: 2rem; flex-wrap: wrap; }
+  hr.section-rule { margin: 0 1.25rem; }
+  .tbl th, .tbl td { padding: 0.75rem 1rem; }
+}
+
+#playbook-page {
+  background: linear-gradient(to bottom, #0a0a0a, #150a0a);
+  animation: fadeIn 0.5s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.playbook-formula-wrap {
+  text-align: center;
+  margin: 3rem 0 4rem;
+  padding: 2.5rem 1.5rem;
+  border: 1px solid rgba(255,59,59,0.2);
+  border-radius: 14px;
+  background: radial-gradient(circle at center, rgba(255,59,59,0.08), transparent 70%);
+}
+
+.playbook-formula-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  color: rgba(242,242,240,0.4);
+  margin-bottom: 1rem;
+}
+
+.playbook-formula {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(2rem, 4.5vw, 3.6rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: #F2F2F0;
+}
+
+.playbook-formula span {
+  color: #FF3B3B;
+  text-shadow: 0 0 18px rgba(255,59,59,0.35);
+}
+
+.playbook-formula-sub {
+  margin-top: 1.2rem;
+  font-size: 0.9rem;
+  color: rgba(242,242,240,0.5);
+}
+.playbook-formula {
+  animation: fadeUp 0.8s ease forwards;
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">
+    <div class="logo-dot"></div>
+    TrendPulse
+  </div>
+  <ul class="nav-links">
+  <li><a href="#" onclick="showPage('home')">Dashboard</a></li>
+  <li><a href="#" onclick="showPage('playbook')">Creator Playbook</a></li>
+  <li><a href="#overview" onclick="showPage('home')">Overview</a></li>
+  <li><a href="#categories" onclick="showPage('home')">Categories</a></li>
+  <li><a href="#countries" onclick="showPage('home')">Countries</a></li>
+  <li><a href="#channels" onclick="showPage('home')">Channels</a></li>
+  <li><a href="#viral" onclick="showPage('home')">Viral</a></li>
+  </ul>
+  <div style="display:flex;align-items:center;gap:10px;">
+    <div class="nav-tag">2026 Data</div>
+    <button id="chatToggleBtn" onclick="toggleChat()" style="display:flex;align-items:center;gap:6px;background:var(--red);color:#fff;border:none;padding:7px 14px;border-radius:6px;font-family:'DM Sans',sans-serif;font-size:0.78rem;font-weight:500;cursor:pointer;letter-spacing:0.02em;transition:background 0.2s;" onmouseover="this.style.background='#e03030'" onmouseout="this.style.background='var(--red)'">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+      Ask AI
+    </button>
+  </div>
+</nav>
+
+<!-- CHAT OVERLAY BACKDROP -->
+<div id="chatBackdrop" onclick="toggleChat()" style="position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:490;display:none;backdrop-filter:blur(4px);"></div>
+
+<!-- AI CHAT PANEL — centred modal -->
+<div id="chatPanel" style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:min(680px,95vw);height:min(680px,90vh);background:#111;border:1px solid rgba(255,59,59,0.3);border-radius:20px;z-index:500;display:none;flex-direction:column;box-shadow:0 24px 80px rgba(0,0,0,0.8);">
+  <!-- Header -->
+  <div style="display:flex;align-items:center;justify-content:space-between;padding:18px 24px;border-bottom:1px solid rgba(255,255,255,0.07);flex-shrink:0;">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <div style="width:9px;height:9px;border-radius:50%;background:var(--red);box-shadow:0 0 10px var(--red);animation:pulse 2s ease-in-out infinite;"></div>
+      <span style="font-family:'Syne',sans-serif;font-size:1.05rem;font-weight:700;">TrendPulse AI</span>
+      <span style="font-family:'DM Mono',monospace;font-size:0.62rem;color:var(--muted);letter-spacing:0.06em;background:rgba(255,255,255,0.05);padding:3px 8px;border-radius:20px;">178K videos · 11 countries</span>
+    </div>
+    <button onclick="toggleChat()" style="background:rgba(255,255,255,0.06);border:none;color:var(--muted);cursor:pointer;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.9rem;transition:all 0.15s;" onmouseover="this.style.background='rgba(255,255,255,0.12)';this.style.color='#F2F2F0'" onmouseout="this.style.background='rgba(255,255,255,0.06)';this.style.color='var(--muted)'">&#x2715;</button>
+  </div>
+  <!-- Messages -->
+  <div id="chatMessages" style="flex:1;overflow-y:auto;padding:20px 24px;display:flex;flex-direction:column;gap:14px;"></div>
+  <!-- Suggestions -->
+  <div id="chatSuggestions" style="padding:0 20px 12px;display:flex;flex-wrap:wrap;gap:7px;flex-shrink:0;"></div>
+  <!-- Input -->
+  <div style="padding:14px 20px;border-top:1px solid rgba(255,255,255,0.07);display:flex;gap:10px;flex-shrink:0;">
+    <input id="chatInput" type="text" placeholder="Ask about the 2026 trending data..." onkeydown="if(event.key==='Enter')sendChat()" style="flex:1;background:#1a1a1a;border:1px solid rgba(255,255,255,0.1);border-radius:10px;padding:11px 16px;font-family:'DM Sans',sans-serif;font-size:0.88rem;color:#F2F2F0;outline:none;transition:border-color 0.2s;" onfocus="this.style.borderColor='rgba(255,59,59,0.5)'" onblur="this.style.borderColor='rgba(255,255,255,0.1)'">
+    <button onclick="sendChat()" id="sendBtn" style="background:var(--red);border:none;border-radius:10px;padding:11px 18px;cursor:pointer;transition:background 0.2s;color:#fff;display:flex;align-items:center;gap:6px;font-family:'DM Sans',sans-serif;font-size:0.82rem;font-weight:500;" onmouseover="this.style.background='#e03030'" onmouseout="this.style.background='var(--red)'">
+      Send
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+    </button>
+  </div>
+</div>
+
+<div id="home-page">
+
+  <!-- HERO -->
+  <section class="hero" id="top">
+    <canvas id="heroCanvas" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;"></canvas>
+    <div class="hero-glow"></div>
+    <div class="hero-inner" style="position:relative;z-index:1;">
+      <div class="hero-label">YouTube Trending Intelligence</div>
+      <h1>Decode<br>what goes<br><span>viral.</span></h1>
+      <p class="hero-sub">Real 2026 trending data from 11 countries. Uncover the patterns behind virality, engagement, and growth — before your competitors do.</p>
+      <div class="hero-stats">
+        <div>
+          <div class="hero-stat-val">178K</div>
+          <div class="hero-stat-label">Trending videos</div>
+        </div>
+        <div>
+          <div class="hero-stat-val">11</div>
+          <div class="hero-stat-label">Countries</div>
+        </div>
+        <div>
+          <div class="hero-stat-val">15</div>
+          <div class="hero-stat-label">Categories</div>
+        </div>
+        <div>
+          <div class="hero-stat-val">1.4M</div>
+          <div class="hero-stat-label">Avg views / video</div>
+        </div>
+      </div>
+      <div class="hero-cta">
+        <a href="#overview" class="btn-primary">Explore data</a>
+        <a href="#viral" class="btn-ghost">See viral videos</a>
+      </div>
+    </div>
+  </section>
+
+  <hr class="section-rule">
+
+  <!-- OVERVIEW -->
+  <section id="overview">
+    <div class="section-header">
+      <div>
+        <div class="section-label">Overview</div>
+        <h2>At a glance</h2>
+      </div>
+      <p class="section-desc">Key signals from 178,000 trending snapshots across the US, UK, Brazil, India, Japan, and more.</p>
+    </div>
+
+    <div class="metrics-row">
+      <div class="metric-cell red">
+        <div class="metric-cell-label">Top by volume</div>
+        <div class="metric-cell-val">Gaming</div>
+        <div class="metric-cell-sub">76,189 trending entries</div>
+      </div>
+      <div class="metric-cell blue">
+        <div class="metric-cell-label">Highest avg views</div>
+        <div class="metric-cell-val">Pets</div>
+        <div class="metric-cell-sub">4.9M per video</div>
+      </div>
+      <div class="metric-cell green">
+        <div class="metric-cell-label">Most engaged</div>
+        <div class="metric-cell-val">Music</div>
+        <div class="metric-cell-sub">42.8% engagement rate</div>
+      </div>
+      <div class="metric-cell amber">
+        <div class="metric-cell-label">Most engaged market</div>
+        <div class="metric-cell-val">France</div>
+        <div class="metric-cell-sub">28.5% avg engagement</div>
+      </div>
+      <div class="metric-cell purple">
+        <div class="metric-cell-label">Most views — channel</div>
+        <div class="metric-cell-val">Brawl Stars</div>
+        <div class="metric-cell-sub">38.7B total views</div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="section-rule">
+
+  <!-- CATEGORIES -->
+  <section id="categories">
+    <div class="section-header">
+      <div>
+        <div class="section-label">Categories</div>
+        <h2>What's trending<br>and why</h2>
+      </div>
+      <p class="section-desc">Volume doesn't equal views. Pets barely trends, but dominates reach. Music engages like no other.</p>
+    </div>
+
+    <div class="chart-grid-2">
+      <div class="chart-card">
+        <div class="chart-card-label">Avg views per video (millions)</div>
+        <div class="chart-wrap" style="height:320px;">
+          <canvas id="catViewsChart" role="img" aria-label="Bar chart showing average views per YouTube category. Pets leads at 4.9M.">Average views by category data</canvas>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-card-label">Avg engagement rate (%)</div>
+        <div class="chart-wrap" style="height:320px;">
+          <canvas id="catEngChart" role="img" aria-label="Bar chart showing average engagement rate per YouTube category. Music leads at 42.8%.">Engagement rate by category</canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-card">
+      <div class="table-card-header">Category breakdown — all metrics</div>
+      <div style="overflow-x:auto;">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>Category</th>
+              <th>Videos</th>
+              <th>Avg views</th>
+              <th>Avg likes</th>
+              <th>Engagement</th>
+            </tr>
+          </thead>
+          <tbody id="catTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <hr class="section-rule">
+
+  <!-- COUNTRIES -->
+  <section id="countries">
+    <div class="section-header">
+      <div>
+        <div class="section-label">Countries</div>
+        <h2>Market by<br>market</h2>
+      </div>
+      <p class="section-desc">Engagement varies wildly. Canada and Mexico outpace the US. Germany is strikingly passive.</p>
+    </div>
+
+    <div class="chart-grid-2" style="margin-bottom:1.5rem;">
+      <div class="chart-card">
+        <div class="chart-card-label">Avg views per trending video (K)</div>
+        <div class="chart-wrap" style="height:280px;">
+          <canvas id="countryViewsChart" role="img" aria-label="Bar chart of average views by country">Views by country</canvas>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-card-label">Avg engagement rate (%)</div>
+        <div class="chart-wrap" style="height:280px;">
+          <canvas id="countryEngChart" role="img" aria-label="Bar chart of engagement rate by country">Engagement by country</canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-card">
+      <div class="table-card-header">Top category by views — per country</div>
+      <div class="country-grid" style="border:none; border-radius:0; background:none;">
+        <div id="countryCards"></div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="section-rule">
+
+  <!-- CHANNELS -->
+  <section id="channels">
+    <div class="section-header">
+      <div>
+        <div class="section-label">Channels</div>
+        <h2>Who's winning<br>the algorithm</h2>
+      </div>
+      <p class="section-desc">Brawl Stars and Gorillaz tower over all others — by tens of billions of views.</p>
+    </div>
+
+    <div class="chart-grid-2">
+      <div class="chart-card" style="grid-column: 1 / -1;">
+        <div class="chart-card-label">Top 10 channels — total views</div>
+        <div id="channelBars" class="channel-bar-list" style="margin-top:8px;"></div>
+      </div>
+    </div>
+
+    <div class="table-card">
+      <div class="table-card-header">Top 15 channels — full stats</div>
+      <div style="overflow-x:auto;">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Channel</th>
+              <th>Total views</th>
+              <th>Trending entries</th>
+              <th>Avg engagement</th>
+            </tr>
+          </thead>
+          <tbody id="channelTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <hr class="section-rule">
+
+  <!-- VIRAL -->
+  <section id="viral">
+    <div class="section-header">
+      <div>
+        <div class="section-label">Viral Score</div>
+        <h2>The real<br>monsters</h2>
+      </div>
+      <p class="section-desc">Reach × engagement = true virality. These videos won both.</p>
+    </div>
+
+    <div class="viral-hero-card">
+      <div>
+        <div style="font-family:'Syne',sans-serif; font-size:1.1rem; font-weight:700; margin-bottom:0.5rem;">Viral Score Formula</div>
+        <p style="font-size:0.82rem; color:var(--muted); line-height:1.6; max-width:380px;">A video with massive views but no engagement is forgotten. A niche video with 90% engagement still doesn't reach anyone. True virality requires both.</p>
+      </div>
+      <div class="viral-formula">
+        viral_score = <span>views</span> × <span>engagement_rate</span>
+      </div>
+    </div>
+
+    <div class="table-card">
+      <div class="table-card-header">Top 10 viral videos — 2026 global trending</div>
+      <div style="overflow-x:auto;">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Title</th>
+              <th>Channel</th>
+              <th>Category</th>
+              <th>Views</th>
+              <th>Engagement</th>
+              <th>Viral score</th>
+            </tr>
+          </thead>
+          <tbody id="viralTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div id="playbook-page" style="display:none;">
+  <section class="hero" style="min-height:75vh; background: linear-gradient(135deg, #0a0a0a 0%, #1a0505 100%); position:relative; overflow:hidden;">
+    <canvas id="playbookCanvas" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;"></canvas>
+    <div class="hero-inner" style="position:relative;z-index:1;">
+      <div class="hero-label" style="color:var(--accent-blue);">Engineered Virality · 178K data points</div>
+      <h1>The 2026<br><span>Playbook.</span></h1>
+      <p class="hero-sub">Stop guessing. We decoded what actually makes videos trend — category by category, country by country. These are the plays that work right now.</p>
+      <div class="hero-cta" style="margin-top:2rem;">
+        <button onclick="openStrategyChat()" class="btn-primary">Get AI strategy for my channel</button>
+        <a href="#" onclick="showPage('home')" class="btn-ghost">Back to dashboard</a>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="playbook-formula-wrap">
+      <div class="playbook-formula-label">THE CORE VIRAL MECHANIC</div>
+      <div class="playbook-formula">VIRAL SCORE = <span>VIEWS</span> × <span>ENGAGEMENT</span></div>
+      <div class="playbook-formula-sub">High views alone fade. High engagement alone stalls. Together, they compound.</div>
+    </div>
+
+    <div class="section-header">
+      <div>
+        <div class="section-label">Plays</div>
+        <h2>6 data-backed<br>moves for 2026</h2>
+      </div>
+      <p class="section-desc">Derived directly from 178,399 trending snapshots. Not opinion — math.</p>
+    </div>
+
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.5rem; margin-bottom:1.5rem;">
+
+      <div class="chart-card" style="border-top:3px solid var(--red);">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:1rem;">
+          <span style="font-family:'DM Mono',monospace;font-size:0.65rem;color:var(--red);letter-spacing:0.1em;">PLAY 01</span>
+        </div>
+        <div style="font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:700;margin-bottom:0.75rem;">Target Pets or Travel first</div>
+        <p style="font-size:0.83rem;line-height:1.7;color:var(--muted);">Pets content averages <strong style="color:var(--text);">4.9M views per video</strong> — the highest of any category. Travel is second at 2.3M. Both are severely under-produced (382 and 181 videos in the dataset vs 76K Gaming entries). The supply/demand gap is enormous.</p>
+        <div style="margin-top:1rem;padding:0.75rem 1rem;background:var(--bg3);border-radius:8px;font-family:'DM Mono',monospace;font-size:0.7rem;color:var(--accent-amber);">Low competition → High reward</div>
+      </div>
+
+      <div class="chart-card" style="border-top:3px solid var(--accent-blue);">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:1rem;">
+          <span style="font-family:'DM Mono',monospace;font-size:0.65rem;color:var(--accent-blue);letter-spacing:0.1em;">PLAY 02</span>
+        </div>
+        <div style="font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:700;margin-bottom:0.75rem;">Own Brazil's Howto gap</div>
+        <p style="font-size:0.83rem;line-height:1.7;color:var(--muted);">Brazil's top-performing category is Howto at <strong style="color:var(--text);">11.3M avg views</strong> — more than double the global Howto average of 1.6M. No other country shows this kind of category-specific multiplier. Portuguese-language Howto content is a massive arbitrage opportunity.</p>
+        <div style="margin-top:1rem;padding:0.75rem 1rem;background:var(--bg3);border-radius:8px;font-family:'DM Mono',monospace;font-size:0.7rem;color:var(--accent-blue);">Market: BR · Category: Howto · Multiplier: 7×</div>
+      </div>
+
+      <div class="chart-card" style="border-top:3px solid var(--accent-green);">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:1rem;">
+          <span style="font-family:'DM Mono',monospace;font-size:0.65rem;color:var(--accent-green);letter-spacing:0.1em;">PLAY 03</span>
+        </div>
+        <div style="font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:700;margin-bottom:0.75rem;">Hit the 25% engagement floor</div>
+        <p style="font-size:0.83rem;line-height:1.7;color:var(--muted);">Canada, Mexico, France, US, and GB all show <strong style="color:var(--text);">25%+ average engagement</strong>. These are the markets where the algorithm rewards engagement the most. If your first-hour engagement clears 25%, you enter the trending feedback loop. Below that threshold, the algo stops pushing.</p>
+        <div style="margin-top:1rem;padding:0.75rem 1rem;background:var(--bg3);border-radius:8px;font-family:'DM Mono',monospace;font-size:0.7rem;color:var(--accent-green);">Target: CA / MX / FR / US / GB</div>
+      </div>
+
+      <div class="chart-card" style="border-top:3px solid var(--accent-amber);">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:1rem;">
+          <span style="font-family:'DM Mono',monospace;font-size:0.65rem;color:var(--accent-amber);letter-spacing:0.1em;">PLAY 04</span>
+        </div>
+        <div style="font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:700;margin-bottom:0.75rem;">Ride the K-pop fandom engine</div>
+        <p style="font-size:0.83rem;line-height:1.7;color:var(--muted);">Music has a <strong style="color:var(--text);">42.8% engagement rate</strong> — 5× higher than any other category. This isn't random: it's K-pop fandom behaviour (BTS, IVE, SMTOWN). Collaborate with, react to, or create content adjacent to K-pop artists. The fandom amplification is unmatched.</p>
+        <div style="margin-top:1rem;padding:0.75rem 1rem;background:var(--bg3);border-radius:8px;font-family:'DM Mono',monospace;font-size:0.7rem;color:var(--accent-amber);">Music engagement: 42.8% vs global avg 15.7%</div>
+      </div>
+
+      <div class="chart-card" style="border-top:3px solid var(--accent-purple);">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:1rem;">
+          <span style="font-family:'DM Mono',monospace;font-size:0.65rem;color:var(--accent-purple);letter-spacing:0.1em;">PLAY 05</span>
+        </div>
+        <div style="font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:700;margin-bottom:0.75rem;">Don't chase Gaming — be selective</div>
+        <p style="font-size:0.83rem;line-height:1.7;color:var(--muted);">Gaming is the most crowded space: <strong style="color:var(--text);">76,189 trending entries</strong> but only 1.37M avg views. It trends constantly but rarely breaks out. The exception: channels like Markiplier (17.3% engagement) and JuegaGerman (20.4%) — they succeed through personality, not just gameplay.</p>
+        <div style="margin-top:1rem;padding:0.75rem 1rem;background:var(--bg3);border-radius:8px;font-family:'DM Mono',monospace;font-size:0.7rem;color:var(--accent-purple);">Gaming wins on personality, not content alone</div>
+      </div>
+
+      <div class="chart-card" style="border-top:3px solid #FF6B35;">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:1rem;">
+          <span style="font-family:'DM Mono',monospace;font-size:0.65rem;color:#FF6B35;letter-spacing:0.1em;">PLAY 06</span>
+        </div>
+        <div style="font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:700;margin-bottom:0.75rem;">Frequency beats perfection in KR & JP</div>
+        <p style="font-size:0.83rem;line-height:1.7;color:var(--muted);">Korea's top category by views is Music at 2.8M — driven by consistent idol releases. Japan's is Science at 2.7M. Both markets reward <strong style="color:var(--text);">consistent, high-frequency posting</strong> over viral-or-bust strategies. BANGTANTV has 5,500 trending entries — that cadence is the strategy.</p>
+        <div style="margin-top:1rem;padding:0.75rem 1rem;background:var(--bg3);border-radius:8px;font-family:'DM Mono',monospace;font-size:0.7rem;color:#FF6B35;">KR: Music · JP: Science · Cadence over virality</div>
+      </div>
+
+    </div>
+
+    <div class="table-card" style="margin-top:1rem; padding:3rem; text-align:center; background: linear-gradient(135deg, rgba(255,59,59,0.05), var(--bg2)); border:1px solid rgba(255,59,59,0.2);">
+      <div style="font-family:'DM Mono',monospace;font-size:0.65rem;color:var(--red);letter-spacing:0.12em;text-transform:uppercase;margin-bottom:1rem;">AI Strategy Session</div>
+      <h3 style="font-family:'Syne',sans-serif; font-size:2.2rem; font-weight:700; margin-bottom:1rem; letter-spacing:-0.02em;">Your channel. Your niche.<br>Your playbook.</h3>
+      <p style="color:var(--muted); max-width:520px; margin: 0 auto 2rem; line-height:1.7; font-size:0.9rem;">The 6 plays above are universal. TrendPulse AI can go deeper — tell it your category, target market, and posting frequency and it'll give you a custom growth strategy based on the exact data behind this dashboard.</p>
+      <button onclick="openStrategyChat()" class="btn-primary" style="padding:14px 36px; font-size:0.95rem;">Ask TrendPulse AI →</button>
+    </div>
+  </section>
+</div>
+
+<footer>
+  <div class="footer-logo">TrendPulse</div>
+  <div class="footer-note">Data: 2026 YouTube Trending · 178,399 videos · 11 countries · Built for hackathon</div>
+  <div class="footer-note">Kaggle dataset — bsthere/youtube-trending-videos-stats-2026</div>
+</footer>
+
+<script>
+const catStats = [
+  {n:"Pets",v:4946528,l:100945,e:0.0351,c:382},
+  {n:"Travel",v:2301654,l:115824,e:0.0478,c:181},
+  {n:"Nonprofits",v:2211980,l:95938,e:0.0370,c:23},
+  {n:"Music",v:1905862,l:41268,e:0.4279,c:44653},
+  {n:"Education",v:1857813,l:74777,e:0.0536,c:439},
+  {n:"Comedy",v:1779854,l:65299,e:0.0441,c:894},
+  {n:"Sports",v:1684903,l:44618,e:0.0298,c:1923},
+  {n:"People & Blogs",v:1683197,l:46695,e:0.0344,c:11570},
+  {n:"Howto",v:1633976,l:36061,e:0.0491,c:862},
+  {n:"Autos",v:1554935,l:43161,e:0.0345,c:759},
+  {n:"Science",v:1446397,l:44372,e:0.0490,c:790},
+  {n:"Gaming",v:1369891,l:34347,e:0.0943,c:76189},
+  {n:"Entertainment",v:1027768,l:32542,e:0.0629,c:28999},
+  {n:"Film & Animation",v:696898,l:14115,e:0.0492,c:9342},
+  {n:"News & Politics",v:465685,l:15672,e:0.0454,c:1393}
+];
+
+const countryStats = [
+  {c:"CA",v:2137314,e:0.259},{c:"MX",v:2061613,e:0.260},
+  {c:"US",v:1742672,e:0.252},{c:"GB",v:1525167,e:0.253},
+  {c:"IN",v:1370102,e:0.054},{c:"FR",v:1322344,e:0.285},
+  {c:"BR",v:1227387,e:0.074},{c:"RU",v:1206855,e:0.045},
+  {c:"KR",v:1141267,e:0.051},{c:"JP",v:1114589,e:0.233},
+  {c:"DE",v:1039972,e:0.039}
+];
+
+const topChannels = [
+  {n:"Brawl Stars",v:38705012644,t:3601,e:0.034},
+  {n:"Gorillaz",v:28501556892,t:2325,e:7.389},
+  {n:"BANGTANTV",v:8335423552,t:5500,e:0.173},
+  {n:"STARSHIP",v:5181473989,t:1005,e:0.082},
+  {n:"CaylusBlox",v:5026653641,t:1502,e:0.015},
+  {n:"Mythpat",v:4205035337,t:429,e:0.123},
+  {n:"Markiplier",v:3943691862,t:1002,e:0.173},
+  {n:"Brown Town Music",v:3842737682,t:234,e:0.019},
+  {n:"JuegaGerman",v:3601675731,t:500,e:0.204},
+  {n:"SMTOWN",v:2959325667,t:501,e:0.079},
+  {n:"Warner Bros.",v:2410628661,t:2500,e:0.032},
+  {n:"SATVIK",v:2334472330,t:500,e:0.031},
+  {n:"ProBoiz 95",v:2294155231,t:426,e:0.040},
+  {n:"Netflix",v:2120259595,t:2001,e:0.019},
+  {n:"Athos",v:2113293580,t:501,e:0.007}
+];
+
+const viralVideos = [
+  {t:"Gorillaz — Feel Good Inc.",ch:"Gorillaz",v:1105386196,e:0.0083,s:9200425,cat:"Music"},
+  {t:"Gorillaz — Clint Eastwood",ch:"Gorillaz",v:1014954819,e:0.0089,s:9077079,cat:"Music"},
+  {t:"Si Me Rio SE ACABA EL VIDEO",ch:"JuegaGerman",v:107165736,e:0.0553,s:5927861,cat:"Entertainment"},
+  {t:"NECESITO TU AYUDA",ch:"JuegaGerman",v:11946797,e:0.3757,s:4488903,cat:"Entertainment"},
+  {t:"when ACP plays AMONG US",ch:"Mythpat",v:69406490,e:0.0509,s:3534010,cat:"Entertainment"},
+  {t:"Reaccionando a PONGAMOSLO A PRUEBA",ch:"JuegaGerman",v:45697882,e:0.0760,s:3473572,cat:"Entertainment"},
+  {t:"Quien es el mejor YOUTUBER?",ch:"JuegaGerman",v:40609478,e:0.0831,s:3373879,cat:"Entertainment"},
+  {t:"IVE — After LIKE MV",ch:"STARSHIP",v:349065603,e:0.0096,s:3334675,cat:"Music"},
+  {t:"IVE — ELEVEN MV",ch:"STARSHIP",v:258754985,e:0.0119,s:3074037,cat:"Music"},
+  {t:"IVE — LOVE DIVE MV",ch:"STARSHIP",v:325016846,e:0.0093,s:3016872,cat:"Music"}
+];
+
+const topCatByCountry = {
+  BR:{cat:"Howto",maxV:11343025},CA:{cat:"Pets",maxV:6507415},DE:{cat:"Pets",maxV:6460323},
+  FR:{cat:"Pets",maxV:6827380},GB:{cat:"Education",maxV:4165315},IN:{cat:"Comedy",maxV:3574950},
+  JP:{cat:"Science",maxV:2728243},KR:{cat:"Music",maxV:2815917},MX:{cat:"Pets",maxV:9091996},
+  RU:{cat:"Entertainment",maxV:2352444},US:{cat:"Pets",maxV:5968269}
+};
+
+function fmtV(v) {
+  if(v>=1e9) return (v/1e9).toFixed(1)+'B';
+  if(v>=1e6) return (v/1e6).toFixed(1)+'M';
+  if(v>=1e3) return Math.round(v/1e3)+'K';
+  return v;
+}
+function catBadge(c) {
+  if(c==='Music') return 'b-music';
+  if(c==='Gaming') return 'b-gaming';
+  if(c==='Entertainment') return 'b-ent';
+  if(c==='People & Blogs') return 'b-people';
+  return 'b-other';
+}
+
+// Chart defaults
+const gridC = 'rgba(255,255,255,0.05)';
+const tickC = 'rgba(242,242,240,0.35)';
+const chartBase = {
+  responsive: true, maintainAspectRatio: false,
+  plugins: { legend: { display: false } },
+  scales: {
+    x: { ticks: { color: tickC, font: { size: 10, family: "'DM Mono', monospace" } }, grid: { color: gridC } },
+    y: { ticks: { color: tickC, font: { size: 10, family: "'DM Mono', monospace" } }, grid: { color: gridC } }
+  }
+};
+
+// CAT VIEWS
+new Chart(document.getElementById('catViewsChart'), {
+  type: 'bar',
+  data: {
+    labels: catStats.map(c=>c.n),
+    datasets: [{
+      data: catStats.map(c=>+(c.v/1e6).toFixed(2)),
+      backgroundColor: catStats.map(c => c.n==='Pets'?'#FF3B3B':'rgba(74,158,255,0.6)'),
+      borderRadius: 3, borderSkipped: false
+    }]
+  },
+  options: { ...chartBase,
+    scales: {
+      x: { ...chartBase.scales.x, ticks: { ...chartBase.scales.x.ticks, maxRotation: 50, autoSkip: false, font: { size: 9, family:"'DM Mono',monospace" } } },
+      y: { ...chartBase.scales.y, title: { display: true, text: 'Avg views (M)', color: tickC, font: { size: 10 } } }
+    }
+  }
+});
+
+// CAT ENGAGEMENT
+new Chart(document.getElementById('catEngChart'), {
+  type: 'bar',
+  data: {
+    labels: catStats.map(c=>c.n),
+    datasets: [{
+      data: catStats.map(c=>+(c.e*100).toFixed(2)),
+      backgroundColor: catStats.map(c => c.n==='Music'?'#FF3B3B':'rgba(46,204,138,0.6)'),
+      borderRadius: 3
+    }]
+  },
+  options: { ...chartBase,
+    scales: {
+      x: { ...chartBase.scales.x, ticks: { ...chartBase.scales.x.ticks, maxRotation: 50, autoSkip: false, font: { size: 9, family:"'DM Mono',monospace" } } },
+      y: { ...chartBase.scales.y, title: { display: true, text: 'Engagement (%)', color: tickC, font: { size: 10 } } }
+    }
+  }
+});
+
+// CAT TABLE
+const catTbody = document.getElementById('catTable');
+catStats.forEach(c => {
+  catTbody.innerHTML += `<tr>
+    <td><span class="badge ${catBadge(c.n)}">${c.n}</span></td>
+    <td class="num">${c.c.toLocaleString()}</td>
+    <td class="num">${fmtV(Math.round(c.v))}</td>
+    <td class="num">${fmtV(Math.round(c.l))}</td>
+    <td class="num">${(c.e*100).toFixed(1)}%</td>
+  </tr>`;
+});
+
+// COUNTRY CHARTS
+new Chart(document.getElementById('countryViewsChart'), {
+  type: 'bar',
+  data: {
+    labels: countryStats.map(c=>c.c),
+    datasets: [{ data: countryStats.map(c=>Math.round(c.v/1000)), backgroundColor: 'rgba(74,158,255,0.65)', borderRadius: 3 }]
+  },
+  options: { ...chartBase }
+});
+new Chart(document.getElementById('countryEngChart'), {
+  type: 'bar',
+  data: {
+    labels: countryStats.map(c=>c.c),
+    datasets: [{ data: countryStats.map(c=>+(c.e*100).toFixed(1)), backgroundColor: 'rgba(245,166,35,0.65)', borderRadius: 3 }]
+  },
+  options: { ...chartBase }
+});
+
+// COUNTRY CARDS
+const maxViewsGlobal = Math.max(...countryStats.map(c=>c.v));
+const maxEngGlobal = Math.max(...countryStats.map(c=>c.e));
+const ccDiv = document.getElementById('countryCards');
+let ccHtml = '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1px;background:var(--border);">';
+countryStats.forEach(c => {
+  const topCat = topCatByCountry[c.c];
+  const vPct = Math.round(c.v/maxViewsGlobal*100);
+  const ePct = Math.round(c.e/maxEngGlobal*100);
+  ccHtml += `<div style="background:var(--bg2);padding:1.25rem 1.5rem;transition:background 0.2s;" onmouseover="this.style.background='var(--bg3)'" onmouseout="this.style.background='var(--bg2)'">
+    <div style="font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:700;margin-bottom:2px;">${c.c}</div>
+    <div style="font-size:0.7rem;color:var(--accent-amber);margin-bottom:0.85rem;font-weight:300;">Top: ${topCat ? topCat.cat : '—'}</div>
+    <div style="display:flex;flex-direction:column;gap:6px;">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span style="font-family:'DM Mono',monospace;font-size:0.6rem;color:var(--muted2);min-width:22px;">VWS</span>
+        <div style="flex:1;height:4px;background:var(--bg4);border-radius:2px;overflow:hidden;"><div style="height:100%;width:${vPct}%;background:var(--accent-blue);border-radius:2px;"></div></div>
+        <span style="font-family:'DM Mono',monospace;font-size:0.62rem;color:var(--muted);min-width:42px;text-align:right;">${fmtV(Math.round(c.v))}</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span style="font-family:'DM Mono',monospace;font-size:0.6rem;color:var(--muted2);min-width:22px;">ENG</span>
+        <div style="flex:1;height:4px;background:var(--bg4);border-radius:2px;overflow:hidden;"><div style="height:100%;width:${ePct}%;background:var(--accent-amber);border-radius:2px;"></div></div>
+        <span style="font-family:'DM Mono',monospace;font-size:0.62rem;color:var(--muted);min-width:42px;text-align:right;">${(c.e*100).toFixed(1)}%</span>
+      </div>
+    </div>
+  </div>`;
+});
+ccHtml += '</div>';
+ccDiv.innerHTML = ccHtml;
+
+// CHANNEL BARS
+const maxV = topChannels[0].v;
+const colors = ['#FF3B3B','#FF6B35','#F5A623','#2ECC8A','#4A9EFF','#9B7FFF','#FF3B9A','#2ECC8A','#4A9EFF','#F5A623'];
+const chDiv = document.getElementById('channelBars');
+topChannels.slice(0,10).forEach((ch,i) => {
+  const pct = Math.round(ch.v/maxV*100);
+  chDiv.innerHTML += `<div style="display:flex;align-items:center;gap:12px;">
+    <span style="font-size:0.78rem;color:var(--text);min-width:140px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${ch.n}</span>
+    <div style="flex:1;height:24px;background:var(--bg3);border-radius:4px;overflow:hidden;">
+      <div style="height:100%;width:${pct}%;background:${colors[i]};border-radius:4px;display:flex;align-items:center;padding:0 8px;min-width:60px;">
+        <span style="font-family:'DM Mono',monospace;font-size:0.62rem;color:rgba(255,255,255,0.85);white-space:nowrap;">${fmtV(ch.v)}</span>
+      </div>
+    </div>
+    <span style="font-family:'DM Mono',monospace;font-size:0.62rem;color:var(--muted);min-width:36px;text-align:right;">${ch.t.toLocaleString()}</span>
+  </div>`;
+});
+
+// CHANNEL TABLE
+const chTbody = document.getElementById('channelTable');
+topChannels.forEach((ch,i) => {
+  chTbody.innerHTML += `<tr>
+    <td class="rank">${i+1}</td>
+    <td style="font-weight:500;">${ch.n}</td>
+    <td class="num">${fmtV(ch.v)}</td>
+    <td class="num">${ch.t.toLocaleString()}</td>
+    <td class="num">${(ch.e*100).toFixed(1)}%</td>
+  </tr>`;
+});
+
+// VIRAL TABLE
+const vTbody = document.getElementById('viralTable');
+viralVideos.forEach((v,i) => {
+  vTbody.innerHTML += `<tr>
+    <td class="rank">${i+1}</td>
+    <td style="font-weight:500;max-width:200px;">${v.t}</td>
+    <td style="color:var(--muted);font-size:0.78rem;">${v.ch}</td>
+    <td><span class="badge ${catBadge(v.cat)}">${v.cat}</span></td>
+    <td class="num">${fmtV(v.v)}</td>
+    <td class="num" style="color:var(--accent-green);">${(v.e*100).toFixed(1)}%</td>
+    <td class="num" style="color:var(--red);font-weight:500;">${fmtV(Math.round(v.s))}</td>
+  </tr>`;
+});
+
+// Smooth scroll for nav
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    const el = document.querySelector(a.getAttribute('href'));
+    if(el) el.scrollIntoView({ behavior: 'smooth' });
+  });
+});
+
+// ---- AI CHAT ----
+let chatHistory = [];
+let chatOpen = false;
+let strategyFlow = null; // tracks guided playbook flow state
+
+function toggleChat(mode) {
+  chatOpen = !chatOpen;
+  const panel = document.getElementById('chatPanel');
+  const backdrop = document.getElementById('chatBackdrop');
+  panel.style.display = chatOpen ? 'flex' : 'none';
+  backdrop.style.display = chatOpen ? 'block' : 'none';
+
+  if (chatOpen && chatHistory.length === 0) {
+    if (mode === 'strategy') {
+      startStrategyFlow();
+    } else {
+      addAIMessage("Hey! I'm **TrendPulse AI** — I have the full 2026 YouTube trending dataset loaded.\n\nAsk me anything about categories, countries, channels, or what makes videos go viral. Or pick a question below to get started.");
+      showSuggestions([
+        "Which category gets the most views?",
+        "Best country for engagement?",
+        "What makes a video go viral?",
+        "Top channel strategies?"
+      ]);
+    }
+  }
+  if (chatOpen) setTimeout(() => document.getElementById('chatInput').focus(), 100);
+}
+
+// Open in strategy mode from playbook buttons
+function openStrategyChat() {
+  if (!chatOpen) {
+    chatOpen = true;
+    document.getElementById('chatPanel').style.display = 'flex';
+    document.getElementById('chatBackdrop').style.display = 'block';
+    startStrategyFlow();
+    setTimeout(() => document.getElementById('chatInput').focus(), 100);
+  }
+}
+
+function startStrategyFlow() {
+  strategyFlow = { step: 'category', category: null, market: null, frequency: null };
+  addAIMessage("Let's build your **custom growth strategy** from the 2026 data.\n\nFirst — what's your **content category**?");
+  showSuggestions([
+    "🎮 Gaming", "🎵 Music", "🐾 Pets", "✈️ Travel",
+    "😂 Comedy", "🏋️ Howto", "📚 Education", "⚽ Sports",
+    "🔬 Science", "🎬 Entertainment"
+  ]);
+}
+
+function showSuggestions(items) {
+  const sugg = document.getElementById('chatSuggestions');
+  sugg.innerHTML = '';
+  sugg.style.display = 'flex';
+  items.forEach(label => {
+    const btn = document.createElement('button');
+    btn.className = 'sugg-btn';
+    btn.textContent = label;
+    btn.onclick = () => sendSuggestion(btn);
+    sugg.appendChild(btn);
+  });
+}
+
+function hideSuggestions() {
+  const sugg = document.getElementById('chatSuggestions');
+  sugg.style.display = 'none';
+  sugg.innerHTML = '';
+}
+
+function addUserMessage(text) {
+  const msgs = document.getElementById('chatMessages');
+  msgs.innerHTML += `<div class="chat-msg chat-msg-user"><div class="chat-bubble chat-bubble-user">${escHtml(text)}</div></div>`;
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function addAIMessage(text) {
+  const msgs = document.getElementById('chatMessages');
+  const formatted = text
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\n\n/g, '<br><br>')
+    .replace(/\n/g, '<br>');
+  msgs.innerHTML += `<div class="chat-msg chat-msg-ai"><div class="chat-bubble chat-bubble-ai">${formatted}</div></div>`;
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function showPage(pageId) {
+  const home = document.getElementById('home-page');
+  const playbook = document.getElementById('playbook-page');
+  if (pageId === 'playbook') {
+    home.style.display = 'none';
+    playbook.style.display = 'block';
+  } else {
+    home.style.display = 'block';
+    playbook.style.display = 'none';
+  }
+  window.scrollTo(0, 0);
+}
+
+function showTyping() {
+  const msgs = document.getElementById('chatMessages');
+  msgs.innerHTML += `<div class="chat-msg chat-msg-ai" id="typingIndicator"><div class="chat-bubble chat-bubble-ai" style="padding:12px 16px;"><span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span></div></div>`;
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function removeTyping() {
+  const el = document.getElementById('typingIndicator');
+  if (el) el.remove();
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function sendSuggestion(btn) {
+  const text = btn.textContent;
+  hideSuggestions();
+  sendMessage(text);
+}
+
+function sendChat() {
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  hideSuggestions();
+  sendMessage(text);
+}
+
+// ---- STRATEGY FLOW RESPONSES ----
+const categoryData = {
+  gaming:      { emoji:'🎮', avgViews:'1.37M', engagement:'9.4%', count:'76,189', topMarket:'US', insight:'enormous volume but heavily saturated — personality and consistency are what break through' },
+  music:       { emoji:'🎵', avgViews:'1.91M', engagement:'42.8%', count:'44,653', topMarket:'KR', insight:'K-pop fandoms drive insane engagement — collaborations or reaction content can tap this' },
+  pets:        { emoji:'🐾', avgViews:'4.95M', engagement:'3.5%', count:'382', topMarket:'MX', insight:'lowest competition, highest reach — a massive supply/demand gap in 2026' },
+  travel:      { emoji:'✈️', avgViews:'2.30M', engagement:'4.8%', count:'181', topMarket:'CA', insight:'second-highest avg views, ultra-low competition — barely anyone is making this content' },
+  comedy:      { emoji:'😂', avgViews:'1.78M', engagement:'4.4%', count:'894', topMarket:'IN', insight:'India\'s top category — strong performance in BR and MX too' },
+  howto:       { emoji:'🏋️', avgViews:'1.63M', engagement:'4.9%', count:'862', topMarket:'BR', insight:'Brazil is the secret weapon — 11.3M avg views for Howto content, 7× the global average' },
+  education:   { emoji:'📚', avgViews:'1.86M', engagement:'5.4%', count:'439', topMarket:'GB', insight:'strong in UK and US, high engagement relative to volume — underrated category' },
+  sports:      { emoji:'⚽', avgViews:'1.68M', engagement:'3.0%', count:'1,923', topMarket:'CA', insight:'consistent performer across Western markets but low engagement — go for live/reaction formats' },
+  science:     { emoji:'🔬', avgViews:'1.45M', engagement:'4.9%', count:'790', topMarket:'JP', insight:'Japan\'s #1 category — Science content does extremely well there with 2.7M avg views' },
+  entertainment:{ emoji:'🎬', avgViews:'1.03M', engagement:'6.3%', count:'28,999', topMarket:'MX', insight:'JuegaGerman proves entertainment + personality = viral. Mexico leads this category' },
+};
+
+const marketData = {
+  us:  { name:'United States', avgViews:'1.74M', engagement:'25.2%', topCat:'Pets',     tip:'High-value market. Hit 25% engagement in first 6 hrs to enter trending loop.' },
+  gb:  { name:'United Kingdom', avgViews:'1.53M', engagement:'25.3%', topCat:'Education', tip:'Education-forward audience. Articulate, well-structured content performs best.' },
+  ca:  { name:'Canada',         avgViews:'2.14M', engagement:'25.9%', topCat:'Pets',     tip:'Highest avg views in the dataset. Similar to US but less saturated.' },
+  mx:  { name:'Mexico',         avgViews:'2.06M', engagement:'26.0%', topCat:'Pets',     tip:'Spanish-language content dominates. JuegaGerman shows personality wins here.' },
+  br:  { name:'Brazil',         avgViews:'1.23M', engagement:'7.4%',  topCat:'Howto',   tip:'Howto is a cheat code here — 11.3M avg views. Portuguese-language is essential.' },
+  in:  { name:'India',          avgViews:'1.37M', engagement:'5.4%',  topCat:'Comedy',  tip:'Comedy and Gaming dominate. Hindi + regional language content is key.' },
+  fr:  { name:'France',         avgViews:'1.32M', engagement:'28.5%', topCat:'Pets',    tip:'Highest engagement globally. French audience responds strongly to personality content.' },
+  de:  { name:'Germany',        avgViews:'1.04M', engagement:'3.9%',  topCat:'Pets',    tip:'Lowest engagement in dataset. Quality-focused, slower to engage — build trust first.' },
+  jp:  { name:'Japan',          avgViews:'1.11M', engagement:'23.3%', topCat:'Science', tip:'Science leads. Consistent posting frequency is rewarded heavily here.' },
+  kr:  { name:'South Korea',    avgViews:'1.14M', engagement:'5.1%',  topCat:'Music',   tip:'K-pop fandom drives Music to 2.8M avg views. Idol-adjacent content performs well.' },
+  ru:  { name:'Russia',         avgViews:'1.21M', engagement:'4.5%',  topCat:'Entertainment', tip:'Entertainment and Howto are strong. Lower competition than Western markets.' },
+};
+
+const frequencyStrategies = {
+  daily:   "**Daily posting** is your edge. The data shows channels like BANGTANTV (5,500 trending entries) win through sheer cadence — the algorithm rewards consistent signals. Keep videos concise (under 12 min) and front-load the hook in the first 30 seconds.",
+  weekly:  "**Weekly posting** is the sweet spot for quality-over-quantity plays. Focus your energy on the first-hour push — replies, pinned comments, community posts timed to the upload. The engagement cliff happens at hour 6; you need to clear the threshold before then.",
+  monthly: "**Monthly posting** means each video has to count. Invest heavily in your title and thumbnail A/B testing. Your viral score needs to compensate for infrequency — aim for 30%+ engagement rate by targeting a tight, passionate niche audience.",
+};
+
+function buildFinalStrategy(cat, market, freq) {
+  const c = categoryData[cat] || categoryData['gaming'];
+  const m = marketData[market] || marketData['us'];
+  const f = frequencyStrategies[freq] || frequencyStrategies['weekly'];
+  const viralScore = Math.round((parseFloat(c.avgViews) || 1.5) * (parseFloat(c.engagement) / 100) * 1000);
+
+  return `Here's your **custom 2026 TrendPulse strategy** 🎯\n\n**Category: ${c.emoji} ${cat.charAt(0).toUpperCase()+cat.slice(1)}**\nAvg views: **${c.avgViews}** · Engagement: **${c.engagement}** · ${c.count} trending videos\n_${c.insight}_\n\n**Target Market: ${m.name}**\nAvg views: **${m.avgViews}** · Engagement: **${m.engagement}** · Top category there: **${m.topCat}**\n_${m.tip}_\n\n**Posting Frequency**\n${f}\n\n**Your estimated viral score potential: ${viralScore.toLocaleString()}**\nThe winning formula: strong niche + first-hour engagement push + consistent format. Go build it.`;
+}
+
+function parseCategory(input) {
+  const map = { gaming:'gaming', game:'gaming', brawl:'gaming', music:'music', kpop:'music', 'k-pop':'music',
+    pet:'pets', pets:'pets', animal:'pets', dog:'pets', cat:'pets', travel:'travel', holiday:'travel',
+    comedy:'comedy', funny:'comedy', howto:'howto', 'how-to':'howto', tutorial:'howto', diy:'howto',
+    education:'education', learn:'education', science:'science', sport:'sports', sports:'sports', football:'sports',
+    entertain:'entertainment', entertainment:'entertainment', vlog:'entertainment' };
+  for (const [k,v] of Object.entries(map)) { if (input.includes(k)) return v; }
+  return null;
+}
+
+function parseMarket(input) {
+  const map = { us:'us', usa:'us', america:'us', united:'us', gb:'gb', uk:'gb', britain:'gb', england:'gb',
+    ca:'ca', canada:'ca', mx:'mx', mexico:'mx', br:'br', brazil:'br', in:'in', india:'in',
+    fr:'fr', france:'fr', de:'de', german:'de', jp:'jp', japan:'jp', kr:'kr', korea:'kr', ru:'ru', russia:'ru' };
+  for (const [k,v] of Object.entries(map)) { if (input.includes(k)) return v; }
+  return null;
+}
+
+function parseFrequency(input) {
+  if (input.includes('daily') || input.includes('every day') || input.includes('1/day') || input.includes('7') || input.includes('lots')) return 'daily';
+  if (input.includes('month') || input.includes('1/month') || input.includes('rarely') || input.includes('slow')) return 'monthly';
+  return 'weekly';
+}
+
+// ---- MAIN MESSAGE HANDLER ----
+function sendMessage(text) {
+  addUserMessage(text);
+  chatHistory.push(text);
+  showTyping();
+  document.getElementById('sendBtn').disabled = true;
+
+  const input = text.toLowerCase();
+  const delay = 900 + Math.random() * 400;
+
+  setTimeout(() => {
+    removeTyping();
+    document.getElementById('sendBtn').disabled = false;
+    const msgs = document.getElementById('chatMessages');
+    msgs.scrollTop = msgs.scrollHeight;
+
+    // ---- GUIDED STRATEGY FLOW ----
+    if (strategyFlow) {
+      if (strategyFlow.step === 'category') {
+        const cat = parseCategory(input) || input.replace(/[^a-z]/g,'').substring(0,12);
+        strategyFlow.category = cat;
+        strategyFlow.step = 'market';
+        const c = categoryData[cat];
+        if (c) {
+          addAIMessage(`Great choice — **${c.emoji} ${cat.charAt(0).toUpperCase()+cat.slice(1)}** has **${c.avgViews} avg views** and a **${c.engagement} engagement rate** in our dataset.\n\nNow — which **market** are you targeting?`);
+        } else {
+          addAIMessage(`Got it — **${cat}** noted.\n\nNow — which **market** are you primarily targeting?`);
+        }
+        showSuggestions(['🇺🇸 US', '🇬🇧 UK', '🇨🇦 Canada', '🇲🇽 Mexico', '🇧🇷 Brazil', '🇮🇳 India', '🇫🇷 France', '🇩🇪 Germany', '🇯🇵 Japan', '🇰🇷 Korea']);
+        return;
+      }
+
+      if (strategyFlow.step === 'market') {
+        const market = parseMarket(input) || 'us';
+        strategyFlow.market = market;
+        strategyFlow.step = 'frequency';
+        const m = marketData[market] || marketData['us'];
+        addAIMessage(`**${m.name}** — solid pick. Avg trending views there: **${m.avgViews}**, engagement: **${m.engagement}**.\n\nLast question — how often are you planning to post?`);
+        showSuggestions(['📅 Daily', '📆 Weekly', '🗓️ Monthly']);
+        return;
+      }
+
+      if (strategyFlow.step === 'frequency') {
+        const freq = parseFrequency(input);
+        strategyFlow.frequency = freq;
+        strategyFlow.step = 'done';
+        addAIMessage(buildFinalStrategy(strategyFlow.category, strategyFlow.market, freq));
+        setTimeout(() => {
+          showSuggestions(['Ask another question', 'Start over', 'Which category gets the most views?']);
+        }, 400);
+        return;
+      }
+
+      if (strategyFlow.step === 'done') {
+        if (input.includes('start over') || input.includes('again') || input.includes('restart')) {
+          strategyFlow = null;
+          addAIMessage("Sure! Let's run it again.");
+          setTimeout(() => startStrategyFlow(), 300);
+          return;
+        }
+        // Fall through to general QA
+        strategyFlow = null;
+      }
+    }
+
+    // ---- GENERAL QA MODE ----
+    let reply = '';
+
+    if (input.includes('pets') || input.includes('animal')) {
+      reply = "**Pets** is the biggest hidden gem in the 2026 data. Only **382 videos** trend in this category but they average **4.95M views each** — the highest of any category. It's the #1 category by views in US, CA, DE, FR, and MX. Enormous supply gap.";
+    } else if (input.includes('music') || input.includes('kpop') || input.includes('k-pop')) {
+      reply = "**Music** is the engagement engine of 2026 — **42.8% engagement rate**, driven by K-pop fandoms. **BANGTANTV** alone has 8.3B total views across 5,500 trending entries. If you can attach yourself to this ecosystem, the fandom amplification is unmatched.";
+    } else if (input.includes('gaming') || input.includes('brawl')) {
+      reply = "**Gaming** dominates volume with **76,189 trending entries** but averages just **1.37M views** per video. It's the most saturated space. The winners — Markiplier (17.3% engagement), JuegaGerman (20.4%) — succeed through personality, not just gameplay.";
+    } else if (input.includes('howto') || input.includes('how to') || input.includes('tutorial')) {
+      reply = "**Howto** globally averages **1.63M views**, but in **Brazil** it's a completely different story — **11.3M avg views**, the highest single-category stat in the entire dataset. That's a 7× multiplier. Portuguese-language Howto content is a massive arbitrage play.";
+    } else if (input.includes('travel')) {
+      reply = "**Travel** averages **2.3M views per video** — second only to Pets — with just **181 videos** in the dataset. Barely anyone is making this content in 2026. High reward, almost no competition.";
+    } else if (input.includes('entertain')) {
+      reply = "**Entertainment** has **28,999 trending entries** with **1.03M avg views** and a **6.3% engagement rate**. It's where JuegaGerman lives — his videos hit 107M views with 5.5% engagement. Mexico is the strongest market for this category.";
+    } else if (input.includes('france') || input.includes('fr ') || input === 'fr') {
+      reply = "**France** leads globally in engagement at **28.5%** — the most interactive audience in the dataset. Their viewers comment and like at rates far above other markets. Pets content there averages **6.8M views**.";
+    } else if (input.includes('germany') || input.includes(' de') || input.includes('german')) {
+      reply = "**Germany** is the most passive market in 2026 — **3.9% engagement**, the lowest globally. High views (1.04M avg) but audiences don't interact much. Build credibility before expecting engagement there.";
+    } else if (input.includes('brazil') || input.includes('br ')) {
+      reply = "**Brazil** is the Howto capital of the world in 2026 — **11.3M avg views** for that category, 7× the global average. Portuguese-language content is essential. Overall avg views: 1.23M, engagement: 7.4%.";
+    } else if (input.includes('india') || input.includes(' in ') || input.includes('indian')) {
+      reply = "**India** is a massive market where **Comedy** leads at **3.6M avg views**. Gaming is also strong. Overall engagement (5.4%) is modest but the volume potential is enormous. Hindi and regional language content performs far better than English.";
+    } else if (input.includes('japan') || input.includes(' jp')) {
+      reply = "**Japan** is unique — **Science** is the #1 category there at **2.7M avg views**. Engagement hits 23.3%. Consistent posting frequency is rewarded heavily; Japanese audiences build loyalty over time.";
+    } else if (input.includes('korea') || input.includes(' kr')) {
+      reply = "**South Korea** is music-first — **Music** averages **2.8M views** there, driven by idol culture. The K-pop fandom effect is enormous. STARSHIP's IVE videos reach 349M views with sustained engagement.";
+    } else if (input.includes('canada') || input.includes(' ca')) {
+      reply = "**Canada** has the highest avg views in the dataset at **2.14M per video** with **25.9% engagement**. Less saturated than the US but similar audience behaviour. Pets and Howto dominate.";
+    } else if (input.includes('mexico') || input.includes(' mx')) {
+      reply = "**Mexico** is the second-highest avg views market at **2.06M** with **26% engagement**. Spanish-language content is key. Pets hits **9.1M avg views** there — the highest country-category combo in the dataset.";
+    } else if (input.includes('us ') || input.includes('usa') || input.includes('united states') || input.includes('america')) {
+      reply = "**The US** averages **1.74M views** with **25.2% engagement**. Pets leads at 6M avg views. The 25% engagement threshold in the first 6 hours is the critical gate to enter the trending algorithm here.";
+    } else if (input.includes('viral') || input.includes('score')) {
+      reply = "The **Viral Score = Views × Engagement Rate**. The all-time champion is **Gorillaz — Feel Good Inc.** with 1.1B views and a viral score of **9.2M**. JuegaGerman's 'NECESITO TU AYUDA' is the surprise entry — only 12M views but 37.6% engagement gives it a score of 4.5M. Pure views aren't enough.";
+    } else if (input.includes('gorillaz')) {
+      reply = "**Gorillaz** sit at #2 globally by total views with **28.5B** across 2,325 trending entries. Their engagement rate is an outlier — legacy viral videos resurging through the algorithm create an unusual data spike. Feel Good Inc. alone has 1.1B views.";
+    } else if (input.includes('brawl')) {
+      reply = "**Brawl Stars** is the #1 channel by total views in 2026 — **38.7B views** across 3,601 trending entries. Gaming content + a massive active fanbase = consistent trending presence. Their engagement (3.4%) is modest but the volume makes up for it.";
+    } else if (input.includes('channel') || input.includes('strategy') || input.includes('strateg')) {
+      reply = "The top channel insight from 2026: **frequency beats perfection** for gaming (Brawl Stars, 3,601 entries), while **community depth beats volume** for music (BANGTANTV, 17.3% engagement on 8.3B views). For entertainment, **personality is the product** — JuegaGerman proves it.";
+    } else if (input.includes('category') || input.includes('most view') || input.includes('highest view')) {
+      reply = "By **avg views per video**: 🥇 Pets (4.95M) · 🥈 Travel (2.3M) · 🥉 Nonprofits (2.2M) · 4th Music (1.9M). By **total volume**, Gaming dominates with 76K videos trending. The big insight: high-volume ≠ high-reach.";
+    } else if (input.includes('engagement') || input.includes('country') || input.includes('market')) {
+      reply = "By **engagement rate**: 🥇 France (28.5%) · 🥈 Mexico (26.0%) · 🥉 Canada (25.9%) · 4th GB (25.3%). By **avg views**: Canada leads at 2.14M. Germany is the outlier — high views, almost no interaction at 3.9%.";
+    } else if (input.includes('start over') || input.includes('custom') || input.includes('my channel') || input.includes('my strategy') || input.includes('playbook')) {
+      strategyFlow = null;
+      addAIMessage("Let's build your personalised strategy from scratch.");
+      setTimeout(() => startStrategyFlow(), 300);
+      return;
+    } else {
+      reply = "Great question. The core signal from **178K trending videos**: reach without engagement fades fast. The 2026 algorithm rewards the **Viral Score** (views × engagement). \n\nWant a custom strategy? Tell me your category, target market, and posting frequency and I'll generate your playbook.";
+      setTimeout(() => {
+        showSuggestions(['Build my custom strategy', 'Which category gets the most views?', 'Best country for engagement?']);
+      }, 300);
+    }
+
+    addAIMessage(reply);
+  }, delay);
+}
+
+// Init playbook canvas when page switches
+let playbookCanvasInited = false;
+const _origShowPage = showPage;
+showPage = function(pageId) {
+  _origShowPage(pageId);
+  if (pageId === 'playbook' && !playbookCanvasInited) {
+    playbookCanvasInited = true;
+    setTimeout(() => initExtraCanvas('playbookCanvas'), 50);
+  }
+};
+
+function initExtraCanvas(id) {
+  const canvas = document.getElementById(id);
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const hero = canvas.parentElement;
+  let W, H, mouse = { x: -9999, y: -9999 };
+  const LABELS = ['Pets','Travel','Music','Howto','Comedy','Gaming','Education','Sports','Science','Autos','Film','News'];
+  const COLORS = ['#2ECC8A','#4A9EFF','#FF3B3B','#F5A623','#9B7FFF','#2ECC8A','#4A9EFF','#FF3B3B','#F5A623','#9B7FFF','#2ECC8A','#4A9EFF'];
+  let nodes = [];
+  function resize() { W = canvas.width = hero.offsetWidth; H = canvas.height = hero.offsetHeight; }
+  function makeNode(i) {
+    const isL = i < LABELS.length;
+    return { x: Math.random()*W, y: Math.random()*H, vx:(Math.random()-0.5)*0.3, vy:(Math.random()-0.5)*0.3,
+      r: isL ? Math.random()*3+3 : Math.random()*1.5+1, color: COLORS[i%COLORS.length],
+      label: isL ? LABELS[i] : null, alpha: Math.random()*0.5+0.4, pulse: Math.random()*Math.PI*2, pulseSpeed: Math.random()*0.02+0.008 };
+  }
+  resize();
+  nodes = Array.from({length:40},(_,i)=>makeNode(i));
+  function draw() {
+    ctx.clearRect(0,0,W,H);
+    for (let i=0;i<nodes.length;i++) {
+      for (let j=i+1;j<nodes.length;j++) {
+        const d=Math.hypot(nodes[i].x-nodes[j].x,nodes[i].y-nodes[j].y);
+        if(d<150){ctx.beginPath();ctx.moveTo(nodes[i].x,nodes[i].y);ctx.lineTo(nodes[j].x,nodes[j].y);ctx.strokeStyle=`rgba(46,204,138,${(1-d/150)*0.15})`;ctx.lineWidth=0.5;ctx.stroke();}
+      }
+    }
+    for (const n of nodes) {
+      n.pulse+=n.pulseSpeed;
+      const pr=n.r+Math.sin(n.pulse)*0.8;
+      const md=Math.hypot(n.x-mouse.x,n.y-mouse.y);
+      const boost=md<180?(1-md/180)*0.5:0;
+      if(md<180){ctx.beginPath();ctx.moveTo(n.x,n.y);ctx.lineTo(mouse.x,mouse.y);ctx.strokeStyle=`rgba(74,158,255,${(1-md/180)*0.3})`;ctx.lineWidth=0.6;ctx.stroke();}
+      ctx.beginPath();ctx.arc(n.x,n.y,pr,0,Math.PI*2);ctx.fillStyle=n.color;ctx.globalAlpha=n.alpha+boost*0.3;ctx.fill();ctx.globalAlpha=1;
+      if(n.label){ctx.font=`300 10px 'DM Mono',monospace`;ctx.fillStyle=`rgba(242,242,240,${0.25+boost*0.3})`;ctx.fillText(n.label,n.x+pr+5,n.y+3.5);}
+      n.x+=n.vx;n.y+=n.vy;
+      if(md<180){const f=(180-md)/180*0.4,a=Math.atan2(n.y-mouse.y,n.x-mouse.x);n.vx+=Math.cos(a)*f*0.05;n.vy+=Math.sin(a)*f*0.05;}
+      n.vx*=0.993;n.vy*=0.993;
+      const sp=Math.hypot(n.vx,n.vy);
+      if(sp<0.1){n.vx+=(Math.random()-0.5)*0.05;n.vy+=(Math.random()-0.5)*0.05;}
+      if(sp>2){n.vx*=0.8;n.vy*=0.8;}
+      if(n.x<-20)n.x=W+20;if(n.x>W+20)n.x=-20;if(n.y<-20)n.y=H+20;if(n.y>H+20)n.y=-20;
+    }
+    requestAnimationFrame(draw);
+  }
+  hero.addEventListener('mousemove',e=>{const r=canvas.getBoundingClientRect();mouse.x=e.clientX-r.left;mouse.y=e.clientY-r.top;});
+  hero.addEventListener('mouseleave',()=>{mouse.x=-9999;mouse.y=-9999;});
+  window.addEventListener('resize',resize);
+  draw();
+}
+
+// Init hero canvas on load
+initExtraCanvas('heroCanvas');
+</script>
+</body>
+</html>
+
+
+
+
+<!--
+Group : PEP BOYS
+2026 USYD SUDATA X COMMSTEM HACKATHON
+TRENDPULSE: YOUTUBE TRENDING DATA DASHBOARD & AI ANALYST
+
+Generative AI Claude Sonnet 4.6 version was used to analyze the dataset and implement and ensure the accuracy of the code.
+
+Web app built with integrated AI CHAT, I have implemented a mock Chat feature using preloaded questions and answers to mimic the AI, in place of a real API call.
+The product would include a real AI backend like OpenAI or Anthropic.
+
+
+-->
